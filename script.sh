@@ -1,2 +1,2 @@
 #!/bin/bash
-echo "Hello from the bash script!"
+echo "Hello from the bash script! testing"
