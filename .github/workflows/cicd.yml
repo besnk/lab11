@@ -1,4 +1,4 @@
-name: HTML CI/CD Pipeline
+name: Mixed CI/CD Pipeline
 
 on:
   push:
@@ -11,19 +11,30 @@ permissions:
   id-token: write
 
 jobs:
-  # CI Part: Actually validate the HTML
+  # CI Part
   validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # 1. BASH CHECKER: Only checks .sh files
+      - name: Validate Bash Scripts
+        run: |
+          echo "Checking bash scripts..."
+          # Find all .sh files and run a syntax check on them
+          find . -name "*.sh" -exec bash -n {} \;
+          echo "Bash syntax is valid."
+
+      # 2. HTML CHECKER: Explicitly ignores .sh files
       - name: Validate HTML
         uses: Cyb3r-Jak3/html5validator-action@v7.2.0
         with:
           root: .
+          # Tell the HTML checker to ignore bash scripts
+          blacklist: "*.sh"
 
-  # CD Part: Deploy to GitHub Pages
+  # CD Part
   deploy:
     environment:
       name: github-pages
